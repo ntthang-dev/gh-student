@@ -224,7 +224,7 @@ func acceptAssignment(cmd *cobra.Command, client *api.RESTClient, out io.Writer,
 		return err
 	}
 	if entry.Template.Owner == "" || entry.Template.Repo == "" || entry.Template.Branch == "" {
-		return fmt.Errorf("assignment %q has an incomplete template ref (owner=%q repo=%q branch=%q) — ask your instructor to re-run `gh teacher assignment add`",
+		return fmt.Errorf("bài tập %q có liên kết mẫu (template) chưa hoàn chỉnh (owner=%q repo=%q branch=%q) — hãy báo với giảng viên chạy lại lệnh `gh teacher assignment add`",
 			assignment, entry.Template.Owner, entry.Template.Repo, entry.Template.Branch)
 	}
 
@@ -305,15 +305,15 @@ func is422AlreadyExists(httpErr *api.HTTPError) bool {
 
 // reportAccepted: success header + clone instructions.
 func reportAccepted(out io.Writer, fullName, htmlURL string) error {
-	_, _ = fmt.Fprintf(out, "Assignment accepted: %s\n\n", fullName)
+	_, _ = fmt.Fprintf(out, "Đã nhận bài tập thành công: %s\n\n", fullName)
 	return printCloneInstructions(out, htmlURL)
 }
 
 // reportAlreadyAccepted: re-run message; the existing repo is
 // never touched.
 func reportAlreadyAccepted(out io.Writer, fullName, htmlURL string) error {
-	_, _ = fmt.Fprintf(out, "Assignment already accepted: %s\n\n", fullName)
-	_, _ = fmt.Fprintln(out, "Your existing repository contains your latest submissions and commits.")
+	_, _ = fmt.Fprintf(out, "Bài tập đã được nhận trước đó: %s\n\n", fullName)
+	_, _ = fmt.Fprintln(out, "Repository hiện tại của bạn đã chứa các commit và bài nộp mới nhất.")
 	_, _ = fmt.Fprintln(out)
 	return printCloneInstructions(out, htmlURL)
 }
@@ -326,10 +326,10 @@ func printCloneInstructions(out io.Writer, htmlURL string) error {
 		return err
 	}
 	if insideRepo {
-		_, _ = fmt.Fprintf(out, "Warning: you are currently inside a Git repository:\n\n  %s\n\n", root)
-		_, _ = fmt.Fprintln(out, "Clone from a parent/workspace directory to avoid nesting repositories:")
+		_, _ = fmt.Fprintf(out, "Cảnh báo: Bạn hiện đang ở bên trong một Git repository:\n\n  %s\n\n", root)
+		_, _ = fmt.Fprintln(out, "Vui lòng thực hiện clone từ một thư mục cha hoặc thư mục làm việc khác để tránh việc lồng các repository vào nhau:")
 	} else {
-		_, _ = fmt.Fprintln(out, "Clone it with:")
+		_, _ = fmt.Fprintln(out, "Tải mã nguồn về (clone) bằng lệnh:")
 	}
 	_, _ = fmt.Fprintln(out)
 	_, _ = fmt.Fprintf(out, "  git clone %s.git\n\n", htmlURL)

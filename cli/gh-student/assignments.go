@@ -122,12 +122,12 @@ func fetchAssignmentEntryFromURL(ctx context.Context, rawURL, assignment string)
 	client := &http.Client{Timeout: pagesFetchTimeout}
 	resp, err := client.Do(req)
 	if err != nil {
-		return assignmentEntry{}, fmt.Errorf("GET %s: %w (the classroom50 Pages site may not be deployed yet — ask your instructor to verify `publish-pages.yaml` has run successfully)", rawURL, err)
+		return assignmentEntry{}, fmt.Errorf("GET %s: %w (trang web classroom50 Pages có thể chưa được triển khai — hãy báo với giảng viên để xác nhận quy trình `publish-pages.yaml` đã chạy thành công)", rawURL, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode == http.StatusNotFound {
-		return assignmentEntry{}, fmt.Errorf("%s returned 404 — the classroom may not exist yet, or `publish-pages.yaml` may not have run; ask your instructor to confirm the Pages site has deployed", rawURL)
+		return assignmentEntry{}, fmt.Errorf("%s trả về lỗi 404 — lớp học có thể chưa tồn tại, hoặc quy trình `publish-pages.yaml` chưa được chạy; hãy báo với giảng viên để xác nhận trang Pages đã triển khai thành công", rawURL)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return assignmentEntry{}, fmt.Errorf("GET %s: unexpected status %d", rawURL, resp.StatusCode)
@@ -143,7 +143,7 @@ func fetchAssignmentEntryFromURL(ctx context.Context, rawURL, assignment string)
 		return assignmentEntry{}, fmt.Errorf("parse %s: %w", rawURL, err)
 	}
 	if file.Schema != assignmentsSchemaV1 {
-		return assignmentEntry{}, fmt.Errorf("%s: schema = %q, want %q — this gh-student version is older than the assignments.json shape; update gh-student and try again",
+		return assignmentEntry{}, fmt.Errorf("%s: schema = %q, mong muốn %q — phiên bản gh-student này cũ hơn cấu trúc tệp assignments.json hiện tại; vui lòng cập nhật công cụ gh-student và thử lại",
 			rawURL, file.Schema, assignmentsSchemaV1)
 	}
 
@@ -170,10 +170,10 @@ type assignmentNotFoundError struct {
 
 func (e *assignmentNotFoundError) Error() string {
 	if e.Org != "" && e.Classroom != "" {
-		return fmt.Sprintf("assignment %q is not registered in %s — ask your instructor to run `gh teacher assignment add %s %s %s`",
+		return fmt.Sprintf("bài tập %q chưa được đăng ký trong lớp %s — hãy báo với giảng viên chạy lệnh `gh teacher assignment add %s %s %s`",
 			e.Assignment, e.URL, e.Org, e.Classroom, e.Assignment)
 	}
-	return fmt.Sprintf("assignment %q is not registered in %s — ask your instructor to run `gh teacher assignment add`",
+	return fmt.Sprintf("bài tập %q chưa được đăng ký trong lớp %s — hãy báo với giảng viên chạy lệnh `gh teacher assignment add`",
 		e.Assignment, e.URL)
 }
 
@@ -218,12 +218,12 @@ func fetchAutograderWorkflowFromURL(ctx context.Context, rawURL, name string) (A
 	client := &http.Client{Timeout: pagesFetchTimeout}
 	resp, err := client.Do(req)
 	if err != nil {
-		return AutogradeWorkflow{}, fmt.Errorf("GET %s: %w (the classroom50 Pages site may not be deployed yet — ask your instructor to verify `publish-pages.yaml` has run successfully)", rawURL, err)
+		return AutogradeWorkflow{}, fmt.Errorf("GET %s: %w (trang web classroom50 Pages có thể chưa được triển khai — hãy báo với giảng viên để xác nhận quy trình `publish-pages.yaml` đã chạy thành công)", rawURL, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode == http.StatusNotFound {
-		return AutogradeWorkflow{}, fmt.Errorf("autograder %q not published yet (%s returned 404) — ask your instructor to confirm that file exists in the config repo and that `publish-pages.yaml` has run", name, rawURL)
+		return AutogradeWorkflow{}, fmt.Errorf("trình chấm điểm tự động %q chưa được công bố (%s trả về lỗi 404) — hãy báo với giảng viên để xác nhận tệp tin đó tồn tại trong kho lưu trữ cấu hình (config repo) và quy trình `publish-pages.yaml` đã chạy thành công", name, rawURL)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return AutogradeWorkflow{}, fmt.Errorf("GET %s: unexpected status %d", rawURL, resp.StatusCode)
@@ -234,7 +234,7 @@ func fetchAutograderWorkflowFromURL(ctx context.Context, rawURL, name string) (A
 		return AutogradeWorkflow{}, fmt.Errorf("read %s: %w", rawURL, err)
 	}
 	if len(bytes.TrimSpace(body)) == 0 {
-		return AutogradeWorkflow{}, fmt.Errorf("GET %s: empty body — the Pages deployment may still be in flight; retry in a minute", rawURL)
+		return AutogradeWorkflow{}, fmt.Errorf("GET %s: nội dung rỗng (empty body) — quá trình triển khai trang web Pages có thể đang diễn ra; vui lòng thử lại sau một phút", rawURL)
 	}
 
 	// Decode into `any` to validate YAML well-formedness without
@@ -244,7 +244,7 @@ func fetchAutograderWorkflowFromURL(ctx context.Context, rawURL, name string) (A
 	// commit status).
 	var sink any
 	if err := yaml.Unmarshal(body, &sink); err != nil {
-		return AutogradeWorkflow{}, fmt.Errorf("autograder %q is malformed YAML (parsed from %s) — ask your instructor to check the file in the config repo: %w", name, rawURL, err)
+		return AutogradeWorkflow{}, fmt.Errorf("trình chấm điểm %q chứa mã YAML không hợp lệ (malformed YAML) (phân tích từ %s) — hãy báo với giảng viên kiểm tra tệp tin này trong kho lưu trữ cấu hình (config repo): %w", name, rawURL, err)
 	}
 
 	return AutogradeWorkflow{Content: string(body)}, nil
