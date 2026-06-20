@@ -70,7 +70,7 @@ func submitAssignment(_ context.Context, client *api.RESTClient, out io.Writer, 
 		return err
 	}
 	if !inside {
-		return fmt.Errorf("not inside a Git repository")
+		return fmt.Errorf("không nằm trong thư mục của một Git repository")
 	}
 
 	config, err := readClassroomConfig(filepath.Join(root, ClassroomMetadataPath))
@@ -116,7 +116,7 @@ func submitAssignment(_ context.Context, client *api.RESTClient, out io.Writer, 
 	}
 
 	if verbose {
-		_, _ = fmt.Fprintf(out, "Preparing submission snapshot from %s\n", root)
+		_, _ = fmt.Fprintf(out, "Đang chuẩn bị ảnh chụp bài nộp (snapshot) từ %s\n", root)
 	}
 
 	if err := copySubmittableFiles(root, workTree); err != nil {
@@ -124,7 +124,7 @@ func submitAssignment(_ context.Context, client *api.RESTClient, out io.Writer, 
 	}
 
 	if verbose {
-		_, _ = fmt.Fprintf(out, "Fetching latest instructor .gitignore and .github from %s/%s@%s\n",
+		_, _ = fmt.Fprintf(out, "Đang tải cấu hình .gitignore và .github mới nhất của giáo viên từ %s/%s@%s\n",
 			config.Source.Owner,
 			config.Source.Repo,
 			config.Source.Branch,
@@ -143,7 +143,7 @@ func submitAssignment(_ context.Context, client *api.RESTClient, out io.Writer, 
 	}
 
 	if verbose {
-		_, _ = fmt.Fprintf(out, "Pushing submission to %s %s\n", remote, branch)
+		_, _ = fmt.Fprintf(out, "Đang đẩy bài nộp lên nhánh %s %s\n", remote, branch)
 	}
 
 	if _, err := commitWorkTreeOnRemoteBranch(
@@ -159,9 +159,9 @@ func submitAssignment(_ context.Context, client *api.RESTClient, out io.Writer, 
 		return err
 	}
 
-	_, _ = fmt.Fprintf(out, "Submitted %s to %s\n", config.Assignment, remoteURL)
-	_, _ = fmt.Fprintf(out, "Autograde:   %s/actions — the runner tags this commit and publishes the scored release\n", repoHTMLURL)
-	_, _ = fmt.Fprintf(out, "Releases:    %s/releases\n", repoHTMLURL)
+	_, _ = fmt.Fprintf(out, "Đã nộp bài tập %s lên %s\n", config.Assignment, remoteURL)
+	_, _ = fmt.Fprintf(out, "Chấm điểm tự động:  %s/actions — hệ thống tự động gắn nhãn commit và công bố điểm\n", repoHTMLURL)
+	_, _ = fmt.Fprintf(out, "Danh sách bài nộp:   %s/releases\n", repoHTMLURL)
 
 	return nil
 }
