@@ -36,16 +36,16 @@ func inviteCmd() *cobra.Command {
 			target := strings.TrimSpace(args[0])
 			username := strings.TrimSpace(args[1])
 			if target == "" {
-				return errors.New("target must not be empty")
+				return errors.New("mục tiêu (target) không được để trống")
 			}
 			if username == "" {
-				return errors.New("username must not be empty")
+				return errors.New("tên đăng nhập (username) không được để trống")
 			}
 
 			// Exactly two non-empty components.
 			parts := strings.SplitN(target, "/", 3)
 			if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
-				return fmt.Errorf("invalid target %q: expected <org>/<repo>", target)
+				return fmt.Errorf("mục tiêu %q không hợp lệ: mong muốn dạng <org>/<repo>", target)
 			}
 			org, repo := parts[0], parts[1]
 
@@ -131,7 +131,7 @@ func enforceGroupSize(cmd *cobra.Command, client *api.RESTClient, org, repo, inv
 		var nf *assignmentNotFoundError
 		if !errors.As(err, &nf) {
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(),
-				"Warning: couldn't check the group size for %s/%s (%v); proceeding with the invite — the size limit is advisory and enforced again at collection time.\n",
+				"Cảnh báo: Không thể kiểm tra sĩ số nhóm cho %s/%s (%v); vẫn tiếp tục gửi lời mời — giới hạn sĩ số nhóm chỉ mang tính chất khuyến nghị và sẽ được kiểm tra lại khi thu bài.\n",
 				org, repo, err)
 		}
 		return nil
@@ -174,7 +174,7 @@ func inviteUserToPush(client *api.RESTClient, out io.Writer, org, repo, username
 		return err
 	}
 
-	_, _ = fmt.Fprintf(out, "invited %s to %s/%s with push permission\n", username, org, repo)
+	_, _ = fmt.Fprintf(out, "đã mời %s vào %s/%s với quyền ghi mã nguồn (push)\n", username, org, repo)
 
 	return nil
 }
