@@ -62,11 +62,15 @@ Current leaks: 0 bytes
     spec.loader.exec_module(autograder)
 
     # Set env vars and cwd
-    with patch.dict(os.environ, {**BASE_ENV, "GITHUB_OUTPUT": str(tmp_path / "gh_output")}):
-        with patch("os.getcwd", return_value=str(tmp_path)):
+    old_cwd = os.getcwd()
+    os.chdir(tmp_path)
+    try:
+        with patch.dict(os.environ, {**BASE_ENV, "GITHUB_OUTPUT": str(tmp_path / "gh_output")}):
             with pytest.raises(SystemExit) as excinfo:
                 autograder.main()
             assert excinfo.value.code == 0
+    finally:
+        os.chdir(old_cwd)
 
     # Verify result.json
     result_path = tmp_path / "result.json"
@@ -125,11 +129,15 @@ Current leaks: 16 bytes
     autograder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(autograder)
 
-    with patch.dict(os.environ, {**BASE_ENV, "GITHUB_OUTPUT": str(tmp_path / "gh_output")}):
-        with patch("os.getcwd", return_value=str(tmp_path)):
+    old_cwd = os.getcwd()
+    os.chdir(tmp_path)
+    try:
+        with patch.dict(os.environ, {**BASE_ENV, "GITHUB_OUTPUT": str(tmp_path / "gh_output")}):
             with pytest.raises(SystemExit) as excinfo:
                 autograder.main()
             assert excinfo.value.code == 0
+    finally:
+        os.chdir(old_cwd)
 
     result_path = tmp_path / "result.json"
     assert result_path.is_file()
